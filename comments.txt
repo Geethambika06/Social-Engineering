@@ -1,0 +1,17 @@
+for installation
+d:
+cd D:\project\social-engineering
+conda create -n pyenv python=3.9
+conda activate pyenv
+pip install pandas
+pip install scikit-learn
+pip install flask
+pip install shap
+pip install matplotlib
+
+
+FOR RUNNING
+d:
+cd D:\project\social-engineering
+conda activate pyenv
+python app.py

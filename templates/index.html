@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Social Engineering Attack Prediction Using User Profiling</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+   <div class="header">
+        <h1><i class="fa-solid fa-robot"></i> Social Engineering Attack Prediction Using User Profiling</h1>
+        <p class="subtitle">Explainable AI • SHAP Powered</p>
+    </div>
+
+    {% if prediction %}
+    <!-- KPI CARDS -->
+    <div class="stats">
+        <div class="card gradient-blue">
+            <i class="fa-solid fa-user-check"></i>
+            <h3>{{ prediction }}</h3>
+            <span>Prediction</span>
+        </div>
+
+        <div class="card gradient-green">
+            <i class="fa-solid fa-percent"></i>
+            <h3>{{ confidence }}%</h3>
+            <span>Confidence</span>
+        </div>
+
+        <div class="card gradient-red">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <h3>{{ risk_score }}%</h3>
+            <span>Risk</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- FORM -->
+    <form method="POST" class="form-card">
+        <h2 class="section-title">Account Attributes</h2>
+
+        <div class="grid">
+            {% for feature in features %}
+            <div class="field">
+                <label>{{ feature.replace('_',' ').title() }}</label>
+                <input type="number" step="any" name="{{ feature }}" required>
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit">
+            <i class="fa-solid fa-magnifying-glass"></i> Analyze Account
+        </button>
+    </form>
+
+    {% if prediction %}
+    <!-- CHARTS -->
+    <div class="chart-grid">
+        <div class="chart-box">
+            <h2>Risk Meter</h2>
+            <canvas id="riskMeter"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h2>SHAP Feature Impact</h2>
+            <canvas id="shapChart"></canvas>
+        </div>
+    </div>
+
+    <!-- FORCE PLOT -->
+    <div class="chart-box full-width">
+        <h2>SHAP Force Plot (Interactive)</h2>
+        <iframe src="{{ force_plot_path }}" frameborder="0"></iframe>
+    </div>
+
+    <!-- EXPLANATION -->
+    <div class="chart-box explanation-box">
+        <h2>Model Explanation</h2>
+        <p class="explanation-text">{{ explanation_text|safe }}</p>
+
+        <ul class="feature-list">
+            {% for text in feature_explanations %}
+            <li>{{ text|safe }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- CHART SCRIPTS -->
+    <script>
+        new Chart(document.getElementById('riskMeter'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Risk', 'Safe'],
+                datasets: [{
+                    data: [{{ risk_score }}, {{ 100-risk_score }}],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '72%',
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        new Chart(document.getElementById('shapChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ shap_labels|safe }},
+                datasets: [{
+                    data: {{ shap_values|safe }},
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#eee' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    </script>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
